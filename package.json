@@ -1,0 +1,34 @@
+{
+  "name": "juegos-del-hambre-motor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "sim": "tsx src/simular.ts",
+    "sim:verbose": "tsx src/simular.ts --verbose",
+    "typecheck": "tsc --noEmit",
+    "server": "tsx src/servidor.ts",
+    "start": "tsx src/servidor.ts",
+    "empates": "tsx src/analizarEmpates.ts"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "jsdom": "^31.3.0",
+    "socket.io-client": "^4.8.4",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4",
+    "tsx": "^4.23.16"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
