@@ -62,6 +62,14 @@ const ACCION_TXT: Record<string, string> = {
   animal_salvaje: "{n} se cruza con un animal salvaje.",
 };
 
+/** Igual que narrar, pero un cañonazo ajeno no revela la causa ni al autor (solo lo saben los involucrados). */
+export function narrarPara(e: Evento, p: Partida, viewerId: string): string {
+  if (e.tipo === "muerte" && viewerId !== e.actores[0] && viewerId !== e.datos.asesino) {
+    return `☠  Suena un cañonazo: cae ${p.jugadores[e.actores[0]].nombre}.`;
+  }
+  return narrar(e, p);
+}
+
 export function narrar(e: Evento, p: Partida): string {
   const N = (i: number) => p.jugadores[e.actores[i]]?.nombre ?? "?";
   const G = (i: number) => p.jugadores[e.actores[i]]?.genero ?? "x";

@@ -26,6 +26,18 @@ Apenas un jugador entra a la sala (QR o código) ve, mientras espera que el host
 (`public/index.html`); los números de la arena (daño de zona cerrada, calendario de cierres) los manda el servidor
 desde `src/datos.ts`, así que el tutorial no se desactualiza si cambiás el balance.
 
+## Interfaz y animaciones
+
+- `public/estilos.css` (identidad visual: brasas, oro y ceniza, tipografías propias en `public/fonts`), `public/app.js` (pantallas) e `index.html` (cáscara).
+- **Celular:** barras de estado animadas, mapa de la arena para elegir zona (las cerradas en rojo), tarjetas de acción, pantalla de "cara a cara" en los encuentros,
+  anuncio "Amanece en la arena · Día N", vibración cuando te toca decidir y velo al caer.
+- **Pantalla del host:** mapa de la arena, participantes con avatares y estado, y un **resumen animado** de cada día (y del final), con botones *Saltar* y *Repetir resumen*:
+  título del día → cielo nocturno con los caídos proyectados uno por uno (solo el nombre, nunca cómo cayeron) → sello de *ZONA CERRADA* sobre el mapa →
+  tormenta / banquete / duelo final → "Rumores de la arena" (conteos sin nombres) → "Quedan N".
+- **Sonido (opcional):** botón 🔇/🔊 en la esquina del host (cañonazo, gong, trueno, sello, fanfarria; sintetizados, sin archivos). Viene apagado: el navegador exige un clic para permitir audio.
+- **Pantalla completa:** botón ⛶ en la esquina del host. Se respeta `prefers-reduced-motion`.
+- `src/recap.ts` arma el resumen anónimo que recibe el host; `window.HG_VEL` escala los tiempos de las animaciones (los tests la usan).
+
 ## Flujo de un día (sin timers)
 
 1. **Acciones:** cada jugador elige qué hacer, a qué zona ir y qué objetos de la mochila usar. La fase avanza sola cuando decidieron todos los conectados.

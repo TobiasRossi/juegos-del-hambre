@@ -10,7 +10,8 @@ import QRCode from "qrcode";
 import { Server, type Socket } from "socket.io";
 import { crearPartida, eventosPara, resolverAcciones, resolverEncuentros, resolverHallazgos, vistaPara } from "./motor";
 import { CONFIG } from "./datos";
-import { narrar } from "./narrador";
+import { narrar, narrarPara } from "./narrador";
+import { armarRecap } from "./recap";
 import { PERSONALIDADES, decidirAccion, decidirEncuentro, decidirHallazgo, type Personalidad } from "./bots";
 import { RNG } from "./rng";
 import type { Decision, DecisionHallazgo, Evento, Genero, OpcionEncuentro, Partida } from "./tipos";
@@ -148,7 +149,7 @@ export function crearServidor(cfgParcial: Partial<Config> = {}) {
                 }))
             : [],
         participa: pendientes.has(j.id),
-        eventosDia: eventosPara(s.eventosDia, j.id).map((e) => narrar(e, p)),
+        eventosDia: eventosPara(s.eventosDia, j.id).map((e) => narrarPara(e, p, j.id)),
       });
     }
     const lineas = evs.map((e) => textoHost(e, p)).filter((t): t is string => !!t);
@@ -165,6 +166,7 @@ export function crearServidor(cfgParcial: Partial<Config> = {}) {
         zonasCerradas: p.zonasCerradas,
         feed: s.feedHost,
         hoy: s.eventosDia.map((e) => textoHost(e, p)).filter((t): t is string => !!t),
+        recap: fase === "resumen" || fase === "fin" ? armarRecap(s.eventosDia, p) : undefined,
         // Quién ya decidió (solo en la fase de acciones).
         roster: p.orden.map((id) => ({
           nombre: nombreMostrado(s.jugadores[id]),

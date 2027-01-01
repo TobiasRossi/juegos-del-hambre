@@ -44,18 +44,22 @@ describe("servidor de salas", () => {
 
     let ultimoHost: any = null;
     const textosHost: string[] = [];
+    const recaps: any[] = [];
     host.on("host:estado", (h) => {
       ultimoHost = h;
       textosHost.push(...(h.feed ?? []));
-      if (h.fase === "resumen") host.emit("host:siguiente", sala.codigo);
+      if (h.fase === "resumen") {
+        recaps.push(h.recap);
+        host.emit("host:siguiente", sala.codigo);
+      }
     });
 
     const nombres = ["Ana", "Bruno", "Cami", "Dante", "Eli", "Facu"];
-    const jugadores = [] as { s: Socket; token: string; payloads: any[] }[];
+    const jugadores = [] as { s: Socket; nombre: string; token: string; payloads: any[] }[];
     for (const nombre of nombres) {
       const s = await conectar();
       const r = await pedir(s, "jugador:unirse", { codigo: sala.codigo, nombre, genero: "x" });
-      const j = { s, token: r.token, payloads: [] as any[] };
+      const j = { s, nombre, token: r.token, payloads: [] as any[] };
       s.on("estado", (e) => {
         j.payloads.push(e);
         if (!e.vista?.yo.vivo || e.respondio) return;
@@ -84,6 +88,23 @@ describe("servidor de salas", () => {
         if (!e.vista) continue;
         expect(e).not.toHaveProperty("vista.jugadores");
         expect(JSON.stringify(e.vista)).not.toContain("relaciones");
+      }
+    }
+    // El resumen del host es anónimo: caídos (solo nombres), novedades y conteos.
+    expect(recaps.length).toBeGreaterThan(0);
+    for (const r of recaps) {
+      expect(Array.isArray(r.caidos)).toBe(true);
+      expect(r.caidos.every((n: string) => nombres.includes(n))).toBe(true);
+      expect(Object.keys(r.stats).sort()).toEqual(["alianzas", "encuentros", "peleas", "traiciones"]);
+      expect(JSON.stringify(r)).not.toMatch(/causa|asesino|veneno/);
+    }
+    // Nadie ve en su celular cómo cayeron los demás.
+    for (const j of jugadores) {
+      for (const e of j.payloads) {
+        for (const linea of e.eventosDia ?? []) {
+          const detalle = /cañonazo: cae (.+?) \(/.exec(linea); // la versión con causa y autor
+          if (detalle) expect(detalle[1] === j.nombre || linea.includes(`a manos de ${j.nombre}`)).toBe(true);
+        }
       }
     }
     // La pantalla grande anuncia quién cae pero nunca revela la causa ni al asesino.
